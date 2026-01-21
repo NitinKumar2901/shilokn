@@ -3,7 +3,7 @@ import React, { useState, createContext, useContext } from 'react';
 // 1. Initialize the context
 const AuthContext = createContext(null);
 
-// 2. Export the Provider using a named export
+// 2. Export the Provider
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -18,11 +18,10 @@ export const AuthProvider = ({ children }) => {
     setIsAuthenticated(false);
   };
 
-  // In React 19, you can use AuthContext directly as the provider
   return (
-    <AuthContext value={{ user, isAuthenticated, login, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, login, logout }}>
       {children}
-    </AuthContext>
+    </AuthContext.Provider>
   );
 };
 

@@ -12,16 +12,19 @@ import Signup from './pages/signup.jsx';
 // Main App Component
 const App = () => {
   const { isAuthenticated, user } = useAuth();
+  const handleLogin = (user) => {
+  console.log("Logged in:", user);
+};
 
   return (
     <div className="min-h-screen">
       <Routes>
-        <Route path="/login" element={<Login />} />
+        <Route path="/login" element={<Login/>} />
         <Route path ='/signup' element={<Signup />} />
         <Route path="/" element={
           <>
             <Navbar />
-            {isAuthenticated && user?.role === 'Teacher' ? (
+            {isAuthenticated && user?.role === 'teacher' ? (
               <TeacherDashboard />
             ) : (
               <LandingPage />

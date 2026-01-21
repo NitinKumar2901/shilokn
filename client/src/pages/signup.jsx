@@ -37,7 +37,7 @@ export const Signup = ({ onSignup }) => {
     try {
       // 2. Send Data to Backend
       // Replace with your actual Backend URL
-      const response = await axios.post('http://http://172.30.4.201:5000//api/auth/signup', {
+      const response = await axios.post('http://localhost:5000/api/auth/signup', {
         email,
         phone,
         schoolCode,

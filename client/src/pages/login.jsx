@@ -1,58 +1,52 @@
-import { useState } from 'react';
-import { Mail, Phone, Lock, BookOpen, User, Shield, Loader } from 'lucide-react'; // Added Loader icon
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios'; // 1. Import Axios
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { useAuth } from "../context/authcontext";
+import { Mail, Lock, BookOpen} from "lucide-react";
 
-export const Login = ({ onLogin }) => {
-  const [role, setRole] = useState('teacher'); // Keeping this if you need it later
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false); // 2. Loading state
-  const [error, setError] = useState(''); // 3. Error state
+const Login = () => {
+  const { login } = useAuth(); // context login function
+  const navigate = useNavigate();
 
-  const Navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e) => { // Made async
-    e.preventDefault(); // Prevent page reload
-    setError(''); // Clear previous errors
-
-    if (!email || !password) {
-      setError("Please fill in all fields.");
-      return;
-    }
-
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
     setIsLoading(true);
 
     try {
-      // 4. Send Data to Backend
-      // Replace with your actual Backend URL (e.g., http://localhost:5000/api/login)
-      const response = await axios.post('http://http://172.30.4.201:5000//api/auth/login', {
-        email: email,
-        password: password
+      const response = await axios.post("http://localhost:5000/api/auth/login", {
+        email,
+        password,
       });
 
-      // 5. Handle Success
-      console.log("Login Success:", response.data);
-      
-      // Store token if your backend sends one (Common practice)
-      if (response.data.token) {
-        localStorage.setItem('token', response.data.token);
-      }
+      console.log("Login response:", response.data); // debug
 
-      // Call the parent onLogin function with the user data from backend
-      onLogin(response.data.user || { email, role }); 
+      const user = response.data.user;
+      if (!user) throw new Error("No user returned from backend.");
+
+      // Store access token if you want
+      localStorage.setItem("token", response.data.accessToken);
+
+      // Update auth context
+      login(user);
+
+      // Redirect to home
+      navigate("/");
 
     } catch (err) {
-      // 6. Handle Error
-      console.error("Login Failed:", err);
-      // Check if backend sent a specific error message
-      if (err.response && err.response.data && err.response.data.message) {
+      console.error("Login failed:", err);
+      if (err.response?.data?.message) {
         setError(err.response.data.message);
       } else {
-        setError("Login failed. Please check your connection.");
+        setError("Login failed. Check your connection.");
       }
     } finally {
-      setIsLoading(false); // Stop loading spinner
+      setIsLoading(false);
     }
   };
 

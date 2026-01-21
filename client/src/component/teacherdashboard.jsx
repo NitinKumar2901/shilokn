@@ -6,6 +6,7 @@ const TeacherDashboard = () => {
   const [activeTab, setActiveTab] = useState('askAI');
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [expertQuestion, setExpertQuestion] = useState({ subject: '', detail: '' });
   const [history, setHistory] = useState([
     { id: 1, question: 'How to manage large classrooms?', timestamp: '2 hours ago', type: 'AI' },
@@ -13,19 +14,30 @@ const TeacherDashboard = () => {
     { id: 3, question: 'Dealing with disruptive students', timestamp: '3 days ago', type: 'AI' }
   ]);
 
-  const handleSendMessage = () => {
-    if (input.trim()) {
-      setMessages([...messages, { text: input, sender: 'user' }]);
-      setInput('');
-      
-      setTimeout(() => {
-        setMessages(prev => [...prev, { 
-          text: 'Thank you for your question. Our AI is processing your query and will respond shortly with evidence-based recommendations.', 
-          sender: 'ai' 
-        }]);
-      }, 1000);
+
+
+const handleChatbotPrompt = async () => {
+  if (input.trim()) {
+    setMessages([...messages, { text: input, sender: 'user' }]);
+    setInput('');
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('http://localhost:5000/api/chatbot/prompt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: input }),
+      });
+
+      const data = await response.json();
+      setMessages((prev) => [...prev, { text: data.response, sender: 'ai' }]);
+    } catch (error) {
+      setMessages((prev) => [...prev, { text: 'Failed to fetch response from chatbot.', sender: 'ai' }]);
+    } finally {
+      setIsLoading(false);
     }
-  };
+  }
+};
 
   const handleSubmitExpertQuestion = () => {
     if (expertQuestion.subject.trim() && expertQuestion.detail.trim()) {
@@ -112,12 +124,12 @@ const TeacherDashboard = () => {
                       type="text"
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
-                      onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                      onKeyPress={(e) => e.key === 'Enter' && handleChatbotPrompt()}
                       placeholder="Type your question..."
                       className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                     <button
-                      onClick={handleSendMessage}
+                      onClick={handleChatbotPrompt}
                       className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"
                     >
                       <Send className="h-5 w-5" />
